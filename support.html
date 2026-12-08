@@ -47,10 +47,10 @@
       <div class="faq-list">
         <details>
           <summary>Does Liftz cost anything?</summary>
-          <div class="faq-answer"><p>No. Liftz is free, every feature is available to everyone, and there are no ads.</p></div>
+          <div class="faq-answer"><p>No. Liftz is free to download and use.</p></div>
         </details>
         <details id="cancel">
-          <summary>I subscribed before Liftz became free. How do I cancel?</summary>
+          <summary>I have an old Liftz subscription. How do I cancel?</summary>
           <div class="faq-answer">
             <p>On iPhone, open <strong>Settings</strong> → your name → <strong>Subscriptions</strong> → Liftz. On Android, open <strong>Google Play</strong> → your profile → <strong>Payments &amp; subscriptions</strong> → <strong>Subscriptions</strong> → Liftz.</p>
             <p>Deleting your Liftz account does not cancel a subscription billed through Apple or Google Play.</p>
@@ -77,12 +77,13 @@
   </main>
 
   <footer class="site-footer">
-    <span>© 2026 Liftz</span>
+    <span>© <span data-year>2026</span> Liftz</span>
     <nav class="footer-links" aria-label="Footer">
       <a href="landing.html">Home</a>
       <a href="delete-account.html">Delete your account</a>
       <a href="privacy-policy.html">Privacy policy</a>
     </nav>
   </footer>
+  <script>document.querySelectorAll("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });</script>
 </body>
 </html>
