@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b1b1d">
+  <meta name="description" content="Liftz looks at your last week of training, tells you which muscles are ready, and builds today's workout around them. Free on iPhone and Android. No watch needed.">
+  <title>Liftz: know what's ready, then train it</title>
+  <meta property="og:title" content="Liftz: know what's ready, then train it">
+  <meta property="og:description" content="A free workout app that tracks muscle recovery and builds today's session around it. iPhone and Android.">
+  <meta property="og:image" content="landing/assets/v4.1/01_home.jpg">
+  <link rel="icon" href="landing/assets/liftz_logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+  <style>
+    /* Hero: the app's own Home sentence, in the app's own colours */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+      align-items: center;
+      gap: clamp(40px, 7vw, 96px);
+      padding: clamp(48px, 8vw, 96px) 0 clamp(56px, 8vw, 104px);
+    }
+    .hero-kicker { margin: 0 0 22px; color: var(--muted); font-size: 16px; }
+    .hero-kicker b { color: var(--text); font-weight: 600; }
+    .hero h1 {
+      margin: 0;
+      font: 600 clamp(44px, 7vw, 92px)/.98 var(--display);
+      letter-spacing: -.045em;
+    }
+    .hero h1 span { display: block; }
+    .hero h1 .rested { color: var(--rested); }
+    .hero h1 .worked { color: var(--worked); }
+    .hero-lede {
+      max-width: 520px;
+      margin: 28px 0 0;
+      color: var(--soft);
+      font-size: clamp(16px, 1.6vw, 18px);
+      line-height: 1.65;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 22px;
+      margin: 20px 0 0;
+      padding: 0;
+      color: var(--muted);
+      font-size: 13px;
+      list-style: none;
+    }
+    .legend li { display: inline-flex; align-items: center; gap: 8px; }
+    .legend i { width: 10px; height: 10px; border-radius: 50%; }
+    .legend .dot-worked { background: var(--worked); }
+    .legend .dot-rested { background: var(--rested); }
+    .store-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .store-note { margin: 14px 0 0; color: var(--faint); font-size: 13px; }
+
+    .phone {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1179 / 2556;
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: clamp(26px, 4vw, 44px);
+      background: #151517;
+      box-shadow: 0 40px 90px rgba(0, 0, 0, .5);
+    }
+    .phone img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .hero-phones { position: relative; width: min(100%, 410px); margin: 0 auto; }
+    .hero-phones .phone-main { position: relative; z-index: 2; width: 78%; margin-left: auto; }
+    .hero-phones .phone-back {
+      position: absolute;
+      z-index: 1;
+      bottom: 7%;
+      left: 0;
+      width: 56%;
+      opacity: .5;
+      transform: rotate(-6deg);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-phones .phone-main { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+      .hero-phones .phone-back { animation: rise-back 1.1s .15s cubic-bezier(.2, .7, .2, 1) both; }
+      @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+      @keyframes rise-back { from { opacity: 0; transform: translateY(40px) rotate(-2deg); } }
+    }
+
+    /* Shared section rhythm */
+    .band { padding: clamp(64px, 9vw, 120px) 0; border-top: 1px solid var(--line); }
+    .band h2, .closing h2 {
+      margin: 0;
+      font: 600 clamp(32px, 4.6vw, 56px)/1.04 var(--display);
+      letter-spacing: -.04em;
+    }
+
+    /* A training day: a real sequence, so it is numbered */
+    .day-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end; margin-bottom: 48px; }
+    .day-head p { max-width: 440px; margin: 0; color: var(--muted); }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(14px, 2vw, 24px);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: day;
+    }
+    .steps li { counter-increment: day; }
+    .steps .phone { border-radius: clamp(22px, 2.6vw, 32px); box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
+    .steps h3 {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 22px 0 6px;
+      font: 600 19px/1.25 var(--display);
+      letter-spacing: -.02em;
+    }
+    .steps h3::before { color: var(--orange); font-size: 14px; content: counter(day); }
+    .steps p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+    /* Progress */
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      gap: clamp(40px, 7vw, 96px);
+      align-items: center;
+    }
+    .split-copy > p { max-width: 460px; margin: 20px 0 0; color: var(--soft); }
+    .facts { margin: 30px 0 0; padding: 0; list-style: none; }
+    .facts li { padding: 14px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
+    .facts li b { display: block; color: var(--text); font-weight: 600; }
+    .split-shots { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2vw, 24px); align-items: start; }
+    .split-shots .phone:nth-child(2) { margin-top: 18%; }
+
+    /* Questions before install */
+    .band h2.narrow { max-width: 640px; }
+    .note-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin-top: 44px;
+      border-top: 1px solid var(--line);
+    }
+    .note { padding: 26px 28px 8px 0; }
+    .note + .note { padding-left: 28px; border-left: 1px solid var(--line); }
+    .note h3 { margin: 0 0 8px; font: 600 18px/1.3 var(--display); letter-spacing: -.015em; }
+    .note p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    /* Closing: the only big orange surface on the page */
+    .closing {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 40px;
+      align-items: center;
+      margin-bottom: 72px;
+      padding: clamp(32px, 5vw, 56px);
+      border-radius: 28px;
+      background: var(--orange);
+      color: #1d140c;
+    }
+    .closing h2 { max-width: 560px; }
+    .closing p { margin: 12px 0 0; color: #4a2c14; }
+    .closing .store-row { margin: 0; }
+    .closing .button { border-color: transparent; background: #1d140c; color: #fff4ea; }
+    .closing .button:hover { background: #000; }
+    .closing .button:focus-visible { outline-color: #1d140c; }
+
+    @media (max-width: 900px) {
+      .steps { grid-template-columns: repeat(4, minmax(210px, 1fr)); overflow-x: auto; padding-bottom: 14px; scroll-snap-type: x mandatory; }
+      .steps li { scroll-snap-align: start; }
+      .day-head { grid-template-columns: 1fr; }
+      .closing { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-phones { width: min(86%, 340px); }
+      .split { grid-template-columns: 1fr; }
+      .note-grid { grid-template-columns: 1fr; }
+      .note, .note + .note { padding: 22px 0 18px; border-left: 0; }
+      .note + .note { border-top: 1px solid var(--line); }
+      .steps { grid-template-columns: repeat(4, 64%); }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand" href="landing.html" aria-label="Liftz home">
+        <img src="landing/assets/liftz_logo.png" alt="" width="34" height="34">
+        <span>Liftz</span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <a class="nav-secondary" href="#day">How it works</a>
+        <a href="support.html">Support</a>
+        <a class="nav-cta" href="#download">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="site-shell hero" aria-labelledby="hero-title">
+      <div>
+        <p class="hero-kicker"><b>Liftz</b> looks at what you trained this week, then tells you:</p>
+        <h1 id="hero-title">
+          <span class="rested">Legs are fresh.</span>
+          <span class="worked">Upper body is recovering.</span>
+        </h1>
+        <p class="hero-lede">So you train what's ready, not what you guessed. Liftz builds today's workout around your recovery, logs every set, and shows you which lifts are getting stronger.</p>
+        <ul class="legend" aria-label="Body map colours">
+          <li><i class="dot-worked" aria-hidden="true"></i>Worked recently</li>
+          <li><i class="dot-rested" aria-hidden="true"></i>Rested and ready</li>
+        </ul>
+        <div class="store-row" id="download">
+          <a class="button button-primary" href="https://apps.apple.com/in/app/liftz-your-gym-buddy/id6779775357" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.36 12.62c.02 2.12 1.86 2.83 1.88 2.84-.02.05-.29 1-.97 1.98-.58.84-1.18 1.68-2.13 1.7-.93.02-1.23-.55-2.29-.55s-1.39.53-2.27.57c-.91.03-1.6-.91-2.19-1.74-1.2-1.69-2.12-4.77-.89-6.85.61-1.03 1.7-1.69 2.88-1.71.9-.02 1.75.61 2.3.61.54 0 1.56-.75 2.63-.64.45.02 1.72.18 2.54 1.38-.07.04-1.52.89-1.5 2.41ZM14.63 7.7c.48-.58.81-1.38.72-2.18-.7.03-1.55.47-2.05 1.05-.45.52-.84 1.33-.73 2.12.78.06 1.58-.4 2.06-.99Z"/></svg>
+            Download on the App Store
+          </a>
+          <a class="button" href="https://play.google.com/store/apps/details?id=com.linkesh.liftz" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.3 2.2a1.8 1.8 0 0 0-.3 1v17.6c0 .36.1.7.3 1l9.1-9.8L3.3 2.2Zm10 8.8 2.6-2.8L5.1 1.5a1.7 1.7 0 0 0-1.3-.1l9.5 9.6Zm0 2-9.5 9.6c.4.1.9 0 1.3-.1l10.8-6.7L13.3 13Zm8-2.4-3.8-2.4-2.9 3.1 2.9 3.1 3.8-2.4c1-.6 1-1.4 0-2Z"/></svg>
+            Get it on Google Play
+          </a>
+        </div>
+        <p class="store-note">Free, with no subscription. Works with just your phone.</p>
+      </div>
+      <div class="hero-phones">
+        <div class="phone phone-back"><img src="landing/assets/v4.1/07_body.jpg" alt=""></div>
+        <div class="phone phone-main"><img src="landing/assets/v4.1/01_home.jpg" alt="Liftz Home screen reading 'Legs are fresh. Upper body is recovering.' with a Start Leg day button and a recovery ring for each muscle group" fetchpriority="high"></div>
+      </div>
+    </section>
+
+    <section class="site-shell band" id="day" aria-labelledby="day-title">
+      <div class="day-head">
+        <h2 id="day-title">One training day, start to finish.</h2>
+        <p>Most days you only touch two of these: tap the workout Liftz suggests, then log your sets.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <div class="phone"><img src="landing/assets/v4.1/08_checkin.jpg" alt="Daily check-in asking about sleep, feeling, energy and soreness on a 1 to 5 scale" loading="lazy"></div>
+          <h3>Check in</h3>
+          <p>Four quick taps on sleep, energy and soreness. Skip it and Liftz still works from your training.</p>
+        </li>
+        <li>
+          <div class="phone"><img src="landing/assets/v4.1/02_train.jpg" alt="Train tab recommending a Leg day session, with saved routines below" loading="lazy"></div>
+          <h3>Pick today's session</h3>
+          <p>Liftz suggests the next workout based on what's recovered. Your own routines sit right below.</p>
+        </li>
+        <li>
+          <div class="phone"><img src="landing/assets/v4.1/04_session.jpg" alt="Live workout logging Back Squat sets with weight, reps and a rest timer" loading="lazy"></div>
+          <h3>Log your sets</h3>
+          <p>Last time's weights are filled in. One tap marks a set done and starts the rest timer.</p>
+        </li>
+        <li>
+          <div class="phone"><img src="landing/assets/v4.1/09_hunt.jpg" alt="Activity screen showing 13.2 km walked this week with distance per day" loading="lazy"></div>
+          <h3>Walk it off</h3>
+          <p>Track walks and runs with GPS. Distance, time and pace add up beside your lifting.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="site-shell band split" aria-labelledby="progress-title">
+      <div class="split-copy">
+        <h2 id="progress-title">See which lifts are moving.</h2>
+        <p>Insights turns your logs into plain answers: what you trained this week, which lifts went up, and where you've gone quiet.</p>
+        <ul class="facts">
+          <li><b>Sets per muscle</b>Spot it when chest gets three times the work your back does.</li>
+          <li><b>Top movers</b>The exercises where your weights climbed the most lately.</li>
+          <li><b>Training load</b>Total volume week by week, so a slump is easy to see.</li>
+        </ul>
+      </div>
+      <div class="split-shots">
+        <div class="phone"><img src="landing/assets/v4.1/05_insights.jpg" alt="Insights summary with sets per muscle for the week" loading="lazy"></div>
+        <div class="phone"><img src="landing/assets/v4.1/06_charts.jpg" alt="Insights charts with weekly training load and the top moving exercises" loading="lazy"></div>
+      </div>
+    </section>
+
+    <section class="site-shell band" aria-labelledby="noted-title">
+      <h2 class="narrow" id="noted-title">What people ask before they install.</h2>
+      <div class="note-grid">
+        <div class="note">
+          <h3>Do I need a smartwatch?</h3>
+          <p>No. Liftz works from the workouts you log on your phone. If you use Apple Health or Health Connect, it can read your steps and sleep too.</p>
+        </div>
+        <div class="note">
+          <h3>Can I bring my Hevy history?</h3>
+          <p>Yes. Export a CSV from Hevy and import it in Liftz, so recovery and progress start from your real training.</p>
+        </div>
+        <div class="note">
+          <h3>Is it really free?</h3>
+          <p>Yes. Every feature is available to everyone, with no subscription and no ads.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="site-shell closing" aria-labelledby="closing-title">
+      <div>
+        <h2 id="closing-title">Open Liftz tomorrow morning and see what's ready.</h2>
+        <p>Free on iPhone and Android.</p>
+      </div>
+      <div class="store-row">
+        <a class="button" href="https://apps.apple.com/in/app/liftz-your-gym-buddy/id6779775357" target="_blank" rel="noopener">App Store</a>
+        <a class="button" href="https://play.google.com/store/apps/details?id=com.linkesh.liftz" target="_blank" rel="noopener">Google Play</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 Liftz</span>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="support.html">Support</a>
+      <a href="privacy-policy.html">Privacy policy</a>
+      <a href="delete-account.html">Delete your account</a>
+    </nav>
+  </footer>
+</body>
+</html>
