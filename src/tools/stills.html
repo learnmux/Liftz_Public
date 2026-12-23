@@ -1,8 +1,0 @@
-<!doctype html><meta charset="utf-8"><canvas id="c" style="width:800px;height:1000px"></canvas>
-<script type="module">
-// Still pictures of the body for visitors without 3D: one for each body part trained yesterday.
-import { mount } from '../../assets/home/body3d.js'; import { GROUPS, IDS, WEEK, fatigue } from '../recovery.js';
-const b = await mount(document.getElementById('c'), { fine: true, still: true }), G = Object.fromEntries(IDS.flatMap((id) => Object.keys(GROUPS[id].muscles).map((m) => [m, id])));
-window.still = (id) => { const f = fatigue(id === 'ready' ? [] : [{ id, h: 12 }]), o = {}; for (const m in G) o[m] = 1 - (f[m] || 0); b.set(o, G, true); b.turn(id === 'back' ? Math.PI : 0, true); b.draw(); return document.getElementById('c').toDataURL('image/png'); };
-document.title = 'ready';
-</script>
